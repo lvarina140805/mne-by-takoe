@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мне бы такое</title>
+<meta name="claude:search" content="Прототип сервиса «Мне бы такое»: подбор кольца по фото. Человек загружает фото, уточняет форму камня, вес и металл, сравнивает природный бриллиант, лабораторный и муассанит по цене и минусам и получает задание для ювелира. Стиль чертёжного листа ювелира: бумага, чернильный синий, изумрудный акцент. Конструктор колец, калькулятор цены кольца.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22%3E%3Crect width=%22512%22 height=%22512%22 fill=%22%23E9E9E4%22/%3E%3Cpath d=%22M242 443.3A142 142 0 0 1 207.3 435.4M182.1 423.2A142 142 0 0 1 154.2 401.1M136.8 379.2A142 142 0 0 1 121.3 347.1M115.1 319.8A142 142 0 0 1 115.1 284.2M121.3 256.9A142 142 0 0 1 136.8 224.8M154.2 202.9A142 142 0 0 1 182.1 180.8M207.3 168.6A142 142 0 0 1 242 160.7M256 160A142 142 0 0 1 256 444%22 fill=%22none%22 stroke=%22%23232D3C%22 stroke-width=%2220%22/%3E%3Cpath d=%22M216.9 96.4L295.1 96.4L327 123.4L256 175.9L185 123.4Z%22 fill=%22%231E6B52%22 stroke=%22%231E6B52%22 stroke-width=%2216.0%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M185 123.4L327 123.4M230.4 123.4L256 175.9L281.6 123.4%22 fill=%22none%22 stroke=%22%23E9E9E4%22 stroke-width=%228.4%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Айдентика «Лист ювелира»: бумага, чернильный синий, изумруд только на главном действии */
+:root{color-scheme:light;--paper:#E9E9E4;--warm:#DDD8CB;--ink:#232D3C;--slate:#45576C;--em:#1E6B52;--sheet:#F3F3EF;--hair:#b4b8b9;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .18 0 0 0 0 .24 0 0 0 .12 -.03'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,62px)}h2{font-size:clamp(30px,4vw,42px)}h3{font-size:27px}
+h1:focus,h2:focus{outline:none}
+p{margin:0;max-width:65ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+[hidden]{display:none!important}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+button,.btn{font:600 16px/1.2 Manrope,system-ui,sans-serif;color:var(--ink);min-height:48px;padding:12px 24px;border:1px solid var(--ink);border-radius:3px;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover,.btn:hover{background:var(--sheet)}
+button.main,.btn.main{background:var(--em);border-color:var(--em);color:#fff}
+button.main:hover,.btn.main:hover{background:#175742}
+button.sel,button.sel:hover{background:var(--ink);color:var(--paper)}
+:focus-visible,input:focus-visible+label,input:focus-visible+.btn{outline:2px solid var(--slate);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+small,.note{font-size:14px;color:var(--slate)}
+svg text{font-family:Manrope,system-ui,sans-serif}
+/* шапка */
+header{padding:14px max(5vw,16px);border-bottom:1px solid var(--hair)}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{border:0;padding:0;min-height:44px;font:600 27px/.82 Cormorant,Georgia,serif;display:block;text-align:left}
+.logo:hover{background:none}
+.logo svg{display:block;height:54px;width:auto}
+nav{display:flex;gap:4px}
+nav button{border:0;min-height:44px;padding:8px 12px;font-size:14px;font-weight:500}
+nav button[aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px}
+@media(max-width:700px){nav button:not([aria-current]){display:none}}
+/* главная */
+.hero{padding-block:clamp(24px,3vw,40px);position:relative;overflow:hidden}
+.ghost{position:absolute;right:-9%;top:-34%;width:min(82vw,900px);opacity:.13;pointer-events:none}
+.hero .in{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.hero p{font-size:18px;margin:20px 0 26px;max-width:44ch}
+.morph{position:relative;max-width:500px;margin:auto;width:100%}
+.stack3{position:relative}
+.morph svg{display:block;width:100%;height:auto;overflow:visible}
+.stack3>div+div{position:absolute;inset:0}
+.sketch{clip-path:inset(0 calc(100% - var(--p,46%)) 0 0)}.real{clip-path:inset(0 0 0 var(--p,46%))}
+.morph label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+input[type=range]{--t:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 11px);color:inherit;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+#mix{--t:linear-gradient(currentColor,currentColor) no-repeat right/calc(100% - var(--p,46%)) 100%,repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 11px)}
+input[type=range]::-webkit-slider-runnable-track{height:1.5px;background:var(--t)}
+input[type=range]::-moz-range-track{height:1.5px;background:var(--t)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 20px var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 20px var(--ink)}
+.steps{background:var(--warm) var(--grain)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:34px}
+.three p{margin-top:8px}
+.path>div{border-top:1.5px dashed var(--ink);padding:20px clamp(16px,3vw,36px) 0 0;position:relative}.path>div:last-child{border-top-style:solid}
+.path>div:before{content:"";position:absolute;left:0;top:-8px;height:14px;border-left:1.5px solid var(--ink)}
+@media(max-width:760px){.hero .in,.three{grid-template-columns:minmax(0,1fr)}.three{gap:28px}.morph{max-width:320px}.ghost{top:auto;bottom:-6%;right:-40%;width:150vw}}
+/* детали */
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start;margin-top:28px}
+.look{position:sticky;top:16px;display:grid;gap:16px}
+figure{margin:0}figcaption{font-size:14px;margin-top:6px;color:var(--slate)}
+.pic{background:var(--sheet);border:1px solid var(--hair);overflow:hidden;display:grid;place-items:center}
+.pic svg{width:100%;height:auto;display:block}
+.src{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+#pic{aspect-ratio:1}#pic img{width:100%;height:100%;object-fit:cover;display:block}
+form{display:grid;gap:28px}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{font-weight:700;padding:0;margin-bottom:10px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{min-height:44px;padding:10px 16px;border:1px dashed var(--slate);border-radius:3px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);background:var(--sheet)}
+.chips input:checked+label{border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid #0003}
+select,textarea{font:16px/1.4 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--slate);border-radius:3px;padding:11px 14px;width:100%;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+.warn{background:var(--warm);padding:22px;margin-top:14px}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ideas button{display:block;padding:10px 8px 14px;background:var(--sheet);border:1px dashed var(--slate);font-size:14px}
+.ideas button[aria-pressed=true]{border:2px solid var(--ink)}
+.ideas span{display:block;font-weight:500;color:var(--slate);margin-top:4px;font-size:13px}
+.err{color:#8c2740;font-weight:600;margin-top:12px}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.look{position:static}}
+@media(max-width:480px){.ideas{grid-template-columns:minmax(0,1fr)}.ideas button{display:grid;grid-template-columns:84px 1fr;column-gap:12px;text-align:left}.ideas svg{grid-row:1/3}.ideas b{align-self:end}}
+/* варианты */
+.ask{background:var(--slate);color:#fff}
+.ask .in{display:grid;grid-template-columns:3fr 2fr;gap:24px 56px;align-items:end}
+.ask :focus-visible,.ask input:focus-visible+label{outline-color:#fff}
+output{font-weight:700;font-variant-numeric:tabular-nums}
+.budget{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--slate);background:var(--sheet)}
+.card{padding:22px;display:flex;flex-direction:column;gap:14px}
+.card+.card{border-left:1px dashed var(--slate)}
+.card.on{outline:2px solid var(--ink);outline-offset:-1px}
+.card .art svg{display:block;width:min(100%,260px);margin:auto}
+.tag{font-size:14px;font-weight:700;min-height:22px}
+.price{font:600 34px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}
+.price small{display:block;font:14px/1.4 Manrope,sans-serif;margin-top:6px}
+.bar{height:13px;position:relative;border-inline:1px solid var(--ink);background:linear-gradient(var(--hair),var(--hair)) center/100% 1px no-repeat}.bar i{position:absolute;top:3px;bottom:3px;background:var(--ink);min-width:5px}
+.fit{font-size:14px;font-weight:600}
+.card ul{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
+.card li{padding-left:24px;position:relative;margin-top:6px}
+.card li:before{content:"";position:absolute;left:0;top:.72em;width:15px;border-top:1.5px solid var(--ink)}
+.card .lose{background:var(--warm);padding:14px 16px}
+.card .lose li:before{border-top-style:dashed}
+.card button{margin-top:auto;width:100%}
+.honest{background:var(--warm) var(--grain)}.honest .in{display:grid;grid-template-columns:1fr 1.3fr;gap:20px 56px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr);max-width:520px;margin:auto}.card+.card{border-left:0;border-top:1px dashed var(--slate)}.ask .in,.honest .in{grid-template-columns:minmax(0,1fr)}}
+/* задание */
+.sheet{background:var(--sheet) var(--grain);padding:clamp(16px,3.5vw,40px);margin-top:26px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-8px}
+.top{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:stretch}
+.top figure{display:flex;flex-direction:column}.top .pic{flex:1;border:0;background:none}.top figure+figure .pic svg{max-width:330px}
+dl{display:grid;grid-template-columns:minmax(110px,1fr) 2.4fr;margin:24px 0 0}
+dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--hair)}dt{color:var(--slate);padding-right:14px}dd{font-weight:500;overflow-wrap:anywhere}
+.sheet ol{padding-left:22px;margin:10px 0 0}.sheet li{margin-top:6px}
+.lock{background:var(--warm);padding:clamp(20px,3vw,32px);margin-top:24px;display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:center}
+.lock .row{justify-content:flex-end}
+@media(max-width:700px){.top,.lock{grid-template-columns:minmax(0,1fr)}.lock .row{justify-content:flex-start}}
+footer{background:var(--ink);color:var(--paper)}footer small{color:#c3cad2}footer h2{font-size:30px}
+footer ul{padding-left:20px;margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}footer li{margin-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary:before{content:"+";margin-right:10px;font-size:20px}details[open] summary:before{content:"−"}
+footer :focus-visible{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <button class="logo" data-go="start" aria-label="Мне бы такое, на главную"><svg viewBox="90 64 712 398" aria-hidden="true"><path d="M111.8 224.0 115.4 159.0 120.4 159.8 116.8 224.0Q116.2 236.2 120.1 241.6Q124.1 247.0 132.5 247.0Q133.2 247.0 133.2 248.5Q133.2 250.0 132.5 250.0Q128.5 250.0 124 249.8Q119.4 249.5 114.2 249.5Q109.2 249.5 104.3 249.8Q99.4 250.0 95.2 250.0Q94.5 250.0 94.5 248.5Q94.5 247.0 95.2 247.0Q103.7 247.0 107.4 241.6Q111.2 236.2 111.8 224.0ZM226.9 247.0Q227.5 247.0 227.5 248.5Q227.5 250.0 226.9 250.0Q221.9 250.0 215.7 249.8Q209.4 249.5 203.3 249.5Q197 249.5 192 249.8Q187 250.0 182.4 250.0Q181.8 250.0 181.8 248.5Q181.8 247.0 182.4 247.0Q190.4 247.0 192.9 243.8Q195.3 240.5 194.6 229.8L190 162.6L194.6 156.5L159 242.6Q158.6 243.5 157.1 243.5Q155.6 243.5 155.1 242.6L120.6 174.2Q115.1 163.0 109.7 159.8Q104.3 156.5 98.9 156.5Q98.4 156.5 98.4 155.0Q98.4 153.5 98.9 153.5Q102.9 153.5 106.4 153.6Q110 153.8 112.2 153.8Q115.7 153.8 118.7 153.6Q121.7 153.5 123.2 153.5Q127.5 153.5 129.7 155.8Q131.9 158.2 136.2 166.2L165 223.5L157 235.6L188.2 159.8Q189.3 156.8 191.5 155.1Q193.6 153.5 195.7 153.5Q197.3 153.5 201 153.6Q204.7 153.8 208.8 153.8Q213.6 153.8 216.7 153.6Q219.8 153.5 223.3 153.5Q223.8 153.5 223.8 155.0Q223.8 156.5 223.3 156.5Q215 156.5 210.6 159.5Q206.1 162.5 207 173.0L211.5 229.8Q212.3 237.0 213.3 240.8Q214.3 244.5 217.4 245.8Q220.5 247.0 226.9 247.0ZM263.6 204.3V199.2H330.9V204.3ZM255.5 229.8V173.8Q255.5 162.8 252.8 159.6Q250.1 156.5 240.5 156.5Q239.8 156.5 239.8 155.0Q239.8 153.5 240.5 153.5Q245.3 153.5 251.5 153.8Q257.7 154.0 264.4 154.0Q270.6 154.0 276.7 153.8Q282.9 153.5 287.6 153.5Q288.1 153.5 288.1 155.0Q288.1 156.5 287.6 156.5Q277.9 156.5 275.1 160.0Q272.4 163.5 272.4 174.2V229.8Q272.4 240.5 275.1 243.8Q277.9 247.0 287.6 247.0Q288.1 247.0 288.1 248.5Q288.1 250.0 287.6 250.0Q282.6 250.0 276.6 249.8Q270.6 249.5 264.4 249.5Q257.7 249.5 251.5 249.8Q245.3 250.0 240.2 250.0Q239.5 250.0 239.5 248.5Q239.5 247.0 240.2 247.0Q250.1 247.0 252.8 243.8Q255.5 240.5 255.5 229.8ZM322.8 229.8V173.8Q322.8 162.8 320.1 159.6Q317.3 156.5 307.8 156.5Q307.0 156.5 307.0 155.0Q307.0 153.5 307.8 153.5Q312.6 153.5 318.8 153.8Q325 154.0 331.6 154.0Q337.8 154.0 344 153.8Q350.1 153.5 354.8 153.5Q355.3 153.5 355.3 155.0Q355.3 156.5 354.8 156.5Q345.1 156.5 342.4 160.0Q339.7 163.5 339.7 174.2V229.8Q339.7 240.5 342.4 243.8Q345.1 247.0 354.8 247.0Q355.3 247.0 355.3 248.5Q355.3 250.0 354.8 250.0Q349.9 250.0 343.8 249.8Q337.8 249.5 331.6 249.5Q325 249.5 318.6 249.8Q312.3 250.0 307.5 250.0Q306.8 250.0 306.8 248.5Q306.8 247.0 307.4 247.0Q317.2 247.0 320 243.8Q322.8 240.5 322.8 229.8ZM419.6 253.0Q403.9 253.0 393.1 246.2Q382.4 239.4 376.9 228.3Q371.4 217.2 371.4 204.9Q371.4 189.9 378.7 177.7Q385.9 165.6 398.3 158.4Q410.7 151.2 426.2 151.2Q440.5 151.2 448.1 157.9Q455.8 164.5 455.8 176.0Q455.8 178.8 455.3 180.5Q454.8 182.3 452.9 182.3H435.3Q436.2 170.1 431.6 163.2Q426.9 156.2 417.4 156.2Q404.8 156.2 397.7 166.7Q390.6 177.1 390.6 194.9Q390.6 209.1 395.2 219.9Q399.8 230.8 408.6 236.9Q417.3 243.1 429.6 243.1Q435.9 243.1 442.7 241.2Q449.5 239.3 455.3 235.3Q455.8 234.8 456.6 235.8Q457.5 236.9 457 237.6Q448 245.9 438.8 249.5Q429.6 253.0 419.6 253.0ZM384.9 182.7 384.7 179.0 440.9 177.8V182.3ZM579.8 253.2Q567.7 253.2 557 247.1Q546.3 241.0 539.7 227.7Q533 214.4 533 193Q533 161.3 539.9 141.7Q546.8 122.1 559.3 111Q571.9 99.9 589.0 93.8Q596.4 91.2 603.1 88.5Q609.8 85.8 615.4 81.2Q621 76.7 624.4 68.8Q624.8 67.9 626.1 68.2Q627.3 68.5 626.9 69.2Q625.1 80.7 621.8 87.7Q618.6 94.7 614 98.9Q609.3 103.2 603 106Q596.7 108.9 588.6 111.9Q577 116.1 567.7 122.6Q558.3 129.1 551.5 139.5Q544.6 149.9 541 165.7Q537.3 181.5 537.3 204.5L535.2 193.4Q538.9 179.2 545.7 171.1Q552.5 162.9 560.2 159.2Q567.9 155.4 574.4 154.3Q580.8 153.2 583.6 153.2Q597.9 153.2 607.5 157.6Q617.2 162.0 623 169.2Q628.7 176.5 631.3 184.9Q633.9 193.2 633.9 201.2Q633.9 217.5 626.3 229.1Q618.8 240.8 606.5 247.0Q594.2 253.2 579.8 253.2ZM588 248.4Q599.8 248.4 607.1 238.9Q614.3 229.3 614.3 208.6Q614.3 192.9 609.9 181.6Q605.5 170.2 597.9 163.9Q590.2 157.7 580.5 157.7Q571.2 157.7 565.3 163.6Q559.4 169.5 556.5 178.7Q553.7 187.8 553.7 198Q553.7 212.1 557.6 223.6Q561.6 235 569.3 241.7Q577 248.4 588 248.4ZM750 250.0Q749.2 250.0 749.2 248.5Q749.2 247.0 750 247.0Q759.8 247.0 762.5 243.8Q765.2 240.5 765.2 229.8V173.8Q765.2 162.8 762.5 159.6Q759.8 156.5 750.2 156.5Q749.5 156.5 749.5 155.0Q749.5 153.5 750.2 153.5Q755.1 153.5 761.3 153.8Q767.5 154.0 774.1 154.0Q780.3 154.0 786.4 153.8Q792.6 153.5 797.2 153.5Q797.8 153.5 797.8 155.0Q797.8 156.5 797.2 156.5Q787.6 156.5 784.9 160.0Q782.2 163.5 782.2 174.2V229.8Q782.2 240.5 784.9 243.8Q787.6 247.0 797.2 247.0Q797.8 247.0 797.8 248.5Q797.8 250.0 797.2 250.0Q792.3 250.0 786.3 249.8Q780.3 249.5 774.1 249.5Q767.5 249.5 761.3 249.8Q755.1 250.0 750 250.0ZM682.7 174.2V229.8Q682.7 238.5 686.3 242.6Q689.8 246.8 700.8 246.8Q712.1 246.8 717.4 241.2Q722.8 235.6 722.8 224.8Q722.8 212.9 717.1 205.4Q711.4 198 697.9 198Q692.9 198 687.7 199Q682.6 200 676.9 202.7L675.4 199Q683.4 195.5 691.4 194.4Q699.5 193.2 706.8 193.2Q741.4 193.2 741.4 219.2Q741.4 233.1 731.3 241.8Q721.2 250.5 705.6 250.5Q701.9 250.5 696.4 250.2Q690.9 250.0 685 249.8Q679.2 249.5 674.6 249.5Q668 249.5 661.8 249.8Q655.6 250.0 650.5 250.0Q649.8 250.0 649.8 248.5Q649.8 247.0 650.5 247.0Q660.3 247.0 663.1 243.8Q665.8 240.5 665.8 229.8V173.8Q665.8 162.8 663.1 159.6Q660.3 156.5 650.8 156.5Q650.0 156.5 650.0 155.0Q650.0 153.5 650.8 153.5Q655.6 153.5 661.8 153.8Q668 154.0 674.6 154.0Q681.7 154.0 688.5 153.8Q695.4 153.5 700.7 153.5Q701.3 153.5 701.3 155.0Q701.3 156.5 700.7 156.5Q689.1 156.5 685.9 160.0Q682.7 163.5 682.7 174.2ZM118.8 455.0Q118.2 455.0 118.2 453.5Q118.2 452.0 118.8 452.0Q128.7 452.0 131.4 448.8Q134.2 445.5 134.2 434.8V379.2Q134.2 369.5 132.3 366.2Q130.3 362.8 123.6 362.8Q114.5 362.8 108.8 368.8Q103.1 374.7 100.9 391Q100.8 391.6 99.3 391.6Q97.9 391.6 97.9 391Q97.9 387.5 97.9 380.5Q97.9 373.4 97.7 365.9Q97.6 358.4 97.6 353.8Q97.6 352.5 99.1 352.5Q100.6 352.5 100.6 353.8Q100.6 357.1 111.7 357.9Q122.8 358.8 143.0 358.8Q155.9 358.8 165.2 358.4Q174.5 358.1 179.6 357.1Q184.6 356.0 184.6 353.8Q184.6 352.5 186.1 352.5Q187.6 352.5 187.6 353.8Q187.6 358.4 187.6 365.9Q187.6 373.4 187.5 380.5Q187.4 387.5 187.4 391Q187.4 391.6 185.9 391.6Q184.5 391.6 184.4 391Q182.2 374.7 176.3 368.8Q170.3 362.8 161.3 362.8Q154.9 362.8 153 366.2Q151.1 369.5 151.1 379.2V434.8Q151.1 445.5 153.8 448.8Q156.6 452.0 166.2 452.0Q166.9 452.0 166.9 453.5Q166.9 455.0 166.2 455.0Q161.3 455.0 155.3 454.8Q149.2 454.5 142.9 454.5Q136.5 454.5 130.2 454.8Q124 455.0 118.8 455.0ZM274.2 456.5Q273.2 457.0 272 457.0Q268.3 457.0 264.9 451.4Q261.5 445.8 261.5 435.3V391.2Q261.5 380.1 259.6 373.6Q257.7 367.1 254.4 364.4Q251.0 361.6 246.4 361.6Q241 361.6 237.3 364.4Q233.6 367.1 231.7 371.7Q229.7 376.2 229.1 381.8Q228.6 386.4 226.1 389.5Q223.7 392.6 218 392.6Q213.4 392.6 211 390.4Q208.6 388.2 208.6 384.3Q208.6 379.5 213.3 374.6Q218 369.7 225.2 365.5Q232.4 361.3 240.3 358.8Q248.3 356.2 254.9 356.2Q264.9 356.2 271.7 362.9Q278.4 369.5 278.4 383.8V428.0Q278.4 436.2 280.7 440.3Q283.1 444.3 288.1 444.3Q292.3 444.3 298.9 441.5Q300.1 441.0 300.6 442.4Q301.2 443.8 299.9 444.2ZM224 456.8Q216.1 456.8 211.9 452.5Q207.6 448.2 207.6 441.7Q207.6 434.1 213.6 430.1Q219.5 426.1 232.7 421.6L264 410.8L264.7 413.9L239.3 423.4Q233.3 425.6 230.7 428.5Q228.2 431.4 228.2 435.6Q228.2 440.9 231.3 443.8Q234.4 446.7 239 446.7Q241.4 446.7 244.2 446Q247.1 445.2 250 443.9L268.9 434.1L269.3 437.5L247.7 449.2Q240.6 452.9 234.9 454.8Q229.2 456.8 224 456.8ZM306.9 455.0Q306.1 455.0 306.1 453.5Q306.1 452.0 306.9 452.0Q316.7 452.0 319.5 448.8Q322.2 445.5 322.2 434.8V378.8Q322.2 367.8 319.5 364.6Q316.9 361.5 307.1 361.5Q306.5 361.5 306.5 360.0Q306.5 358.5 307.1 358.5Q312 358.5 318.2 358.8Q324.4 359.0 331.0 359.0Q338.2 359.0 345 358.8Q351.9 358.5 357.1 358.5Q357.7 358.5 357.7 360.0Q357.7 361.5 357.1 361.5Q345.8 361.5 342.4 364.8Q339.1 368.2 339.1 379.2V434.8Q339.1 445.5 341.8 448.8Q344.5 452.0 354.2 452.0Q354.9 452.0 354.9 453.5Q354.9 455.0 354.2 455.0Q349.3 455.0 343.2 454.8Q337.2 454.5 331.0 454.5Q324.4 454.5 318.2 454.8Q312 455.0 306.9 455.0ZM388.4 455.0Q387.1 455.0 386.2 454.6Q385.2 454.1 383.7 452Q382.2 449.9 379.2 445Q376.3 440.1 370.9 431.0Q364.9 421.0 360.7 415.9Q356.6 410.8 352.4 408.9Q348.2 407.0 342.1 407.0Q337.7 407.0 331.6 407.8L331.4 403.2Q335.3 403.0 339.6 402.8Q343.9 402.6 347.7 402.4Q351.5 402.2 353.6 402.2Q362.9 402.2 368.2 404.1Q373.5 406.0 377.8 411.0Q382.1 416.0 388.4 426.0Q393.9 434.4 397.5 440.1Q401 445.8 405.2 448.8Q409.4 451.8 416.6 452.0Q417.2 452.0 417.2 453.5Q417.2 455.0 416.6 455.0ZM353.6 406.7V402.2Q356.1 402.2 358.3 400.3Q360.6 398.3 362.4 395.4Q364.2 392.5 365.6 389.8Q371.7 378 376.3 370.6Q380.8 363.2 385.3 359.7Q389.9 356.1 395.9 356.1Q402.2 356.1 405.2 359.1Q408.2 362 408.2 366.1Q408.2 370.3 405.4 373.4Q402.6 376.5 397.3 376.5Q394.5 376.5 392.7 375.5Q391 374.6 389.4 373.7Q387.9 372.9 385.5 372.9Q383.3 372.9 380.6 375.4Q378 377.9 375.3 382.1Q372.7 386.4 369.9 391.3Q366.3 398.4 362.4 402.6Q358.4 406.7 353.6 406.7ZM600.3 458.0Q584.6 458.0 573.9 451.2Q563.1 444.4 557.6 433.3Q552.2 422.2 552.2 409.9Q552.2 394.9 559.4 382.7Q566.6 370.6 579 363.4Q591.4 356.2 607 356.2Q621.3 356.2 628.9 362.9Q636.5 369.5 636.5 381.0Q636.5 383.8 636 385.5Q635.5 387.3 633.6 387.3H616.1Q617 375.1 612.3 368.2Q607.6 361.2 598.2 361.2Q585.5 361.2 578.5 371.7Q571.4 382.1 571.4 399.9Q571.4 414.1 576 424.9Q580.5 435.8 589.3 441.9Q598.1 448.1 610.4 448.1Q616.6 448.1 623.4 446.2Q630.2 444.3 636 440.3Q636.5 439.8 637.4 440.8Q638.3 441.9 637.8 442.6Q628.8 450.9 619.6 454.5Q610.4 458.0 600.3 458.0ZM565.7 387.7 565.4 384.0 621.7 382.8V387.3Z" fill="#232D3C"/><path d="M476.5 453.9A47.5 47.5 0 0 1 463.1 450.3M453.7 444.9A47.5 47.5 0 0 1 443.9 435.1M438.4 425.6A47.5 47.5 0 0 1 434.8 412.2M434.8 401.3A47.5 47.5 0 0 1 438.4 387.9M443.9 378.4A47.5 47.5 0 0 1 453.7 368.6M463.1 363.2A47.5 47.5 0 0 1 476.5 359.6M482.0 359.2A47.5 47.5 0 0 1 482.0 454.2" fill="none" stroke="#232D3C" stroke-width="9"/><path d="M468.9 338L495.1 338L505.8 347L482 364.6L458.2 347Z" fill="#1E6B52" stroke="#1E6B52" stroke-width="7.2" stroke-linejoin="round"/><path d="M458.2 347L505.8 347M473.4 347L482 364.6L490.6 347" fill="none" stroke="#E9E9E4" stroke-width="3.8" stroke-linejoin="round"/></svg></button>
+  <nav aria-label="Шаги"><button data-go="details">Детали</button><button data-go="variants">Три варианта</button><button data-go="brief">Задание ювелиру</button></nav>
+</div></header>
+
+<main>
+<!-- 1. Главная -->
+<section id="s-start">
+  <div class="band hero"><div class="ghost" id="ghost" aria-hidden="true"></div><div class="in">
+    <div>
+      <h1 tabindex="-1">Увидела. Захотела. Сделала по-своему</h1>
+      <p>Загрузи фото кольца, которое не выходит из головы. Покажем три способа сделать своё: сколько стоит каждый и что при этом теряешь.</p>
+      <div class="row">
+        <span><input class="vh" type="file" id="photo" accept="image/*"><label class="btn main" for="photo">Хочу такое</label></span>
+        <button id="demo">Попробовать без фото</button>
+      </div>
+      <p class="err" id="photoErr" role="alert" hidden></p>
+      <p class="note" style="font-size:14px;margin:14px 0 0">Фото остаётся в твоём браузере, мы его никуда не отправляем.</p>
+    </div>
+    <div class="morph" id="morph">
+      <div class="stack3"><div id="heroAxes" aria-hidden="true"></div><div class="sketch" id="heroSketch"></div><div class="real" id="heroReal"></div></div>
+      <label for="mix"><span>эскиз</span><span>кольцо</span></label>
+      <input type="range" id="mix" min="0" max="100" value="46" aria-label="Граница между эскизом и кольцом">
+    </div>
+  </div></div>
+  <div class="band steps"><div class="in">
+    <h2>От «вот бы» до ювелира</h2>
+    <div class="three path">
+      <div><h3>Покажи фото</h3><p>И уточни детали: форму камня, вес, металл. Эскиз меняется сразу.</p></div>
+      <div><h3>Сравни честно</h3><p>Природный бриллиант, лабораторный и муассанит. У каждого есть цена и есть минусы.</p></div>
+      <div><h3>Забери задание</h3><p>Готовое описание кольца, с которым можно идти в любую мастерскую.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 2. Детали -->
+<section id="s-details" hidden><div class="band"><div class="in">
+  <h1 tabindex="-1">Какое оно, твоё кольцо?</h1>
+  <p style="margin-top:12px">Посмотри на фото и отметь, что видишь. Не уверена в чём-то, оставь как есть.</p>
+  <div class="work">
+    <div class="look">
+      <figure><div class="pic" id="sketch"></div><figcaption>Лист твоего кольца. Пунктир значит, что это ещё идея</figcaption></figure>
+      <div class="src"><div class="pic" id="pic"></div><div><p id="picCap" style="margin-bottom:8px"></p><label class="btn" for="photo" id="again">Загрузить фото</label></div></div>
+    </div>
+    <form id="form">
+      <div>
+        <label class="lab" for="brand">Это кольцо известного бренда?</label>
+        <select id="brand"></select>
+        <div class="warn" id="warn" hidden>
+          <h3>Похоже на узнаваемый дизайн</h3>
+          <p style="margin-top:8px">Он может быть защищён, поэтому точную копию мы не делаем. Зато можем сохранить настроение: цветные камни, тонкое золото, мягкие формы. Выбери идею:</p>
+          <div class="ideas" id="ideas"></div>
+        </div>
+      </div>
+      <div id="opts" style="display:grid;gap:28px"></div>
+      <div><label class="lab" for="size">Размер кольца</label><select id="size"></select></div>
+      <div><label class="lab" for="wish">Что хочется сделать по-своему?</label><textarea id="wish" maxlength="400" placeholder="Например: ободок потоньше и гравировка внутри"></textarea></div>
+      <div><button class="main" type="submit">Показать три варианта</button><p class="err" id="formErr" role="alert" hidden></p></div>
+    </form>
+  </div>
+</div></div></section>
+
+<!-- 3. Варианты -->
+<section id="s-variants" hidden>
+  <div class="band" style="padding-bottom:28px"><div class="in"><h1 tabindex="-1">Три способа сделать своё</h1><p id="sum" style="margin-top:12px"></p></div></div>
+  <div class="band ask" style="padding-block:26px"><div class="in">
+    <fieldset><legend>Что для тебя важнее?</legend><div class="chips" id="prio"></div></fieldset>
+    <div><div class="budget"><label class="lab" style="margin:0" for="budget">Бюджет на кольцо</label><output id="budgetOut" for="budget"></output></div><input type="range" id="budget" min="30000" max="600000" step="10000"></div>
+  </div></div>
+  <div class="band"><div class="in"><div class="cards" id="cards"></div>
+    <p class="note" style="margin-top:20px">Цены ориентировочные, за кольцо целиком. Это не предложение о продаже: точную сумму назовёт мастерская.</p></div></div>
+  <div class="band honest"><div class="in"><h2>Когда муассанит уже не выгоден</h2><p id="honest"></p></div></div>
+</section>
+
+<!-- 4. Задание -->
+<section id="s-brief" hidden><div class="band"><div class="in">
+  <h1 tabindex="-1">Задание для ювелира</h1>
+  <p id="briefLead" style="margin-top:12px"></p>
+  <div class="row" id="swap" style="margin-top:18px"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="lock" id="lock">
+    <div><h2>Полная разработка, 490 ₽</h2><p style="margin-top:10px">Размеры камня в миллиметрах, металл и вес, смета, вопросы мастеру, текст для копирования и две правки. За одно кольцо, без подписки.</p></div>
+    <div class="row"><button class="main" id="unlock">Открыть в демо</button><small>Это прототип: оплата не подключена, деньги не спишутся.</small></div>
+  </div>
+  <div class="row" id="acts" style="margin-top:22px" hidden><button class="main" id="copy">Скопировать текст</button><button id="save">Скачать с эскизом</button><button data-go="details">Изменить детали</button><span id="said" role="status"></span></div>
+</div></div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <h2>Откуда цифры</h2>
+  <details id="src"><summary>Источники и допущения</summary>
+    <ul>
+      <li>Природные и лабораторные камни от 1 карата, круглые, G/VS1, США, 01.12.2026: <a href="https://www.thecaratcut.com/guides/lab-grown-price-chart">The Carat Cut</a></li>
+      <li>Лабораторные камни в Москве, верхняя граница: <a href="https://brightspark.ru/laboratornye-brillianty/bestsvetnye/round-diamond-cvd-detail">Bright Spark</a></li>
+      <li>Муассанит: нижняя граница <a href="https://brightspark.ru/articles/item/56-price-and-size">Bright Spark</a> (дата на странице не указана), верхняя <a href="https://avittamdiamondjewels.com/blogs/jewelry-education/moissanite-vs-diamond-vs-lab-grown-guide">Avittam</a></li>
+      <li>Доллар 82,33 ₽, золото 9 549 ₽, платина 3 450 ₽, серебро 109 ₽ за грамм на 24.12.2026: <a href="https://www.cbr.ru/key-indicators/">Банк России</a></li>
+      <li>Наши допущения: вес изделия, стоимость работы (25–45 тысяч ₽), доплата за россыпь и боковые камни, верхняя граница муассанита 0,5 и 1,5 карата, цены остальных камней 0,5 карата. Природный 0,5 карата посчитан по соотношению цен в открытом датасете <a href="https://raw.githubusercontent.com/tidyverse/ggplot2/main/data-raw/diamonds.csv">diamonds</a>.</li>
+      <li>Цены США не включают доставку, пошлины и налоги. Форма камня тоже влияет на цену, здесь это не учтено.</li>
+    </ul>
+  </details>
+  <p style="margin-top:14px"><small>Прототип учебного проекта. Распознавание кольца по фото в планах, пока детали отмечаешь ты.</small></p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- Данные ---------- */
+const USD=82.33, GRAM={gold:9549.39*.585,plat:3449.73*.95,silver:108.61*.925};
+const OPT={
+  shape:{t:'Форма камня',o:{round:'Круглая',oval:'Овал',cushion:'Кушон',emerald:'Изумрудная',pear:'Груша'}},
+  carat:{t:'Вес камня, карат',o:{'0.5':'0,5','1':'1','1.5':'1,5','2':'2'}},
+  style:{t:'Как устроено кольцо',o:{solo:'Один камень',halo:'С ореолом',pave:'Россыпь по ободку',trio:'Три камня'}},
+  accent:{t:'Цвет маленьких камней',o:{white:'Белые',green:'Зелёные',blue:'Синие'}},
+  metal:{t:'Металл',o:{yellow:'Жёлтое золото',rose:'Розовое золото',whiteg:'Белое золото',plat:'Платина',silver:'Серебро'}}
+};
+const METAL={ // цвета: тень, основа, блик; граммы; проба
+  yellow:{c:['#94713a','#d0a95f','#f8e6b6'],g:3,k:'gold',n:'жёлтое золото 585 пробы'},
+  rose:{c:['#a3675a','#dd9f8d','#fbdcd0'],g:3,k:'gold',n:'розовое золото 585 пробы'},
+  whiteg:{c:['#85818c','#c9c6cf','#ffffff'],g:3,k:'gold',n:'белое золото 585 пробы'},
+  plat:{c:['#767c86','#b7bdc6','#f7faff'],g:4.5,k:'plat',n:'платина 950 пробы'},
+  silver:{c:['#8a8a8a','#d2d0ce','#ffffff'],g:2.5,k:'silver',n:'серебро 925 пробы'}
+};
+const ACC={white:'#ffffff',green:'#2f8467',blue:'#5a7ba3'};
+const EXTRA={solo:[0,0],halo:[12000,25000],pave:[12000,25000],trio:[15000,40000]};
+/* цена камня в рублях [от, до] */
+const d=x=>x*USD;
+const STONE={
+  natural:{'0.5':[d(912),d(1181)],'1':[d(2850),d(3692)],'1.5':[d(7310),d(8943)],'2':[d(13265),d(20905)]},
+  lab:{'0.5':[d(181),26400],'1':[d(470),68400],'1.5':[d(820),124200],'2':[d(1190),237600]},
+  moiss:{'0.5':[d(90),d(225)],'1':[d(240),d(600)],'1.5':[d(440),d(900)],'2':[d(550),d(1200)]}
+};
+const KIND={
+  natural:{n:'Природный бриллиант',gen:'природным бриллиантом',look:'Эталон, с которым сравнивают остальные',
+    plus:['Вырос в земле, а не в лаборатории','Самый твёрдый: 10 из 10 по Моосу','Продать проще, чем два других'],
+    minus:['Самый дорогой из трёх','При продаже обычно вернёшь лишь часть: ориентир 20–60% цены','На глаз не отличить от лабораторного'],
+    who:'Если важны природность и статус'},
+  lab:{n:'Лабораторный бриллиант',gen:'лабораторным бриллиантом',look:'На глаз такой же, как природный: рисунок выше одинаковый не случайно',
+    plus:['Настоящий бриллиант, та же твёрдость','Заметно дешевле природного','Можно взять камень крупнее за те же деньги'],
+    minus:['Перепродажа с большой потерей','Камни дешевеют: 1 карат стоил около $1 980 в 2021 году и $845 в 2025','Не редкость, и для кого-то это важно'],
+    who:'Если хочется бриллиант, но дешевле'},
+  moiss:{n:'Муассанит',gen:'муассанитом',look:'Похож на бриллиант, но радужных бликов больше',
+    plus:['Обычно самая низкая цена','Очень яркая игра света','Твёрдый: 9,25 из 10, годится на каждый день'],
+    minus:['Это не бриллиант, а другой камень','Продать почти невозможно','Радужные блики нравятся не всем'],
+    who:'Если любишь яркий блеск'}
+};
+const PRIO={none:['Пока не знаю',null],origin:['Природное происхождение','natural'],resale:['Меньше потерять при продаже','natural'],value:['Бриллиант, но дешевле','lab'],price:['Самая низкая цена','moiss'],fire:['Яркая игра света','moiss']};
+const BRANDS=['Нет, обычное кольцо','Van Cleef & Arpels','Cartier','Tiffany & Co.','Bvlgari','Chopard','Другой известный бренд'];
+const IDEAS=[
+  {n:'Тихий сад',t:'овал и зелёный ореол',s:{shape:'oval',style:'halo',accent:'green',metal:'yellow'}},
+  {n:'Капля росы',t:'груша и синяя россыпь',s:{shape:'pear',style:'pave',accent:'blue',metal:'whiteg'}},
+  {n:'Мягкий свет',t:'кушон и два синих камня',s:{shape:'cushion',style:'trio',accent:'blue',metal:'yellow'}}
+];
+const MM={round:[6.4,6.4],oval:[7.7,5.7],cushion:[6,5.7],emerald:[6.8,5],pear:[8.4,5.5]};
+
+const S={shape:'oval',carat:'1',style:'solo',accent:'white',metal:'yellow',size:'',wish:'',brand:0,idea:-1,prio:'none',budget:150000,pick:'',paid:false,photo:''};
+
+/* ---------- Рисунок кольца ---------- */
+function outline(shape,n){
+  const p=[];
+  for(let i=0;i<n;i++){
+    const a=i/n*2*Math.PI-Math.PI/2+(shape==='emerald'?Math.PI/n:0),c=Math.cos(a),s=Math.sin(a);
+    if(shape==='oval')p.push([c*.82,s*1.12]);
+    else if(shape==='cushion'){const e=.62;p.push([Math.sign(c)*Math.abs(c)**e*.92,Math.sign(s)*Math.abs(s)**e*.96])}
+    else if(shape==='pear'){const y=s,w=y<0?Math.sqrt(Math.max(0,1-y*y))*(1-.42*-y):Math.sqrt(Math.max(0,1-y*y));p.push([Math.sign(c)*w*.76,y<0?y*1.35:y*.92])}
+    else p.push([c,s]);
+  }
+  return p;
+}
+const EM=[[-.5,-1.1],[.5,-1.1],[.78,-.82],[.78,.82],[.5,1.1],[-.5,1.1],[-.78,.82],[-.78,-.82]];
+/* равномерно расставить n точек по контуру */
+function along(poly,n){
+  const L=poly.map((p,i)=>{const q=poly[(i+1)%poly.length];return Math.hypot(q[0]-p[0],q[1]-p[1])}),all=L.reduce((a,b)=>a+b),out=[];
+  let i=0,acc=0;
+  for(let j=0;j<n;j++){const at=j/n*all;while(acc+L[i]<at){acc+=L[i];i++}const p=poly[i],q=poly[(i+1)%poly.length],t=(at-acc)/L[i];out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}
+  return out;
+}
+const pts=a=>a.map(q=>q.map(v=>v.toFixed(1)).join()).join(' ');
+const dash=(m,v)=>m==='dash'?` stroke-dasharray="${v}"`:'';
+function gem(shape,cx,cy,r,kind,sketch){
+  const at=(p,k)=>p.map(([x,y])=>[cx+x*r*k,cy+y*r*k]);
+  const cool=['#ffffff','#e3ebf3','#f8fbff','#c3d0df','#eef3f9','#aebfd2'];
+  const fire=['#ffffff','#f7c6d9','#fdf0bd','#bfe3f3','#ffffff','#d2c2f2','#c5efd9','#a9bcd6'];
+  const col=kind==='moiss'?fire:cool,ln=sketch?'none':'#8fa1b8';let h='';
+  const poly=(a,f,w)=>`<polygon points="${pts(a)}" fill="${sketch?'none':f}" stroke="${sketch?'#232D3C':ln}" stroke-width="${w}" stroke-linejoin="round"${dash(sketch,'4 4')}/>`;
+  if(shape==='emerald'){
+    [1,.76,.5].forEach((k,j)=>{const o=at(EM,k),n=at(EM,[.76,.5,0][j]);
+      if(sketch)h+=poly(o,'',j?1:1.6);
+      else if(j<2)o.forEach((p,i)=>{const m=(i+1)%8;h+=poly([p,o[m],n[m],n[i]],col[(i*3+j*2)%col.length],.6)});
+      else h+=poly(o,'#f3f8fd',.6)+`<polygon points="${pts([o[7],o[0],o[3]])}" fill="${kind==='moiss'?'#f7cfe0':'#d5e0ec'}" opacity=".8"/>`});
+    return h;
+  }
+  const O=at(outline(shape,16),1),M=at(outline(shape,16),.76),T=at(outline(shape,8),.52);
+  if(sketch){h+=poly(O,'',1.6)+poly(T,'',1);for(let i=0;i<8;i++)h+=`<path d="M${T[i].map(v=>v.toFixed(1))}L${O[i*2].map(v=>v.toFixed(1))}" stroke="#232D3C" stroke-width=".9"${dash(sketch,'3 4')}/>`;return h}
+  for(let i=0;i<8;i++){const a=i*2,b=a+1,c=(a+2)%16,j=(i+1)%8;
+    h+=poly([O[a],O[b],M[b]],col[(i*3)%col.length],.6)+poly([O[b],O[c],M[b]],col[(i*3+1)%col.length],.6)
+      +poly([T[i],O[a],M[b]],col[(i*5+2)%col.length],.6)+poly([T[i],M[b],T[j]],col[(i*3+4)%col.length],.6)+poly([T[j],M[b],O[c]],col[(i*5+3)%col.length],.6)}
+  h+=poly(T,'#f6fafe',.7)+`<polygon points="${pts([T[6],T[7],T[0],T[3]])}" fill="${kind==='moiss'?'#cfe9f5':'#dbe5f0'}" opacity=".85"/><polygon points="${pts([T[7],T[0],[cx,cy]])}" fill="#fff"/>`;
+  return h+`<polygon points="${pts(O)}" fill="none" stroke="#7f91a8" stroke-width="1.1"/>`;
+}
+let uid=0;
+function ring(s,kind='natural',sketch=''){
+  const id='g'+(++uid),[lo,mid,hi]=METAL[s.metal].c,r=30*Math.cbrt(+s.carat)*(s.style==='trio'?.86:1),cx=150,top=112,R=92,cy=232;
+  const box={round:[1,1],oval:[.82,1.12],cushion:[.92,.96],emerald:[.78,1.1],pear:[.76,1.35]}[s.shape];
+  const gy=top-(s.shape==='pear'?-6:0),pl='#232D3C';
+  let h=`<svg viewBox="0 0 300 350" role="img" aria-label="${sketch?'Эскиз кольца':'Кольцо, иллюстрация'}: ${OPT.shape.o[s.shape].toLowerCase()} форма камня">`;
+  if(!sketch){
+    h+=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".3" stop-color="${mid}"/><stop offset=".62" stop-color="${lo}"/><stop offset=".8" stop-color="${mid}"/><stop offset="1" stop-color="${hi}"/></linearGradient></defs>
+    <ellipse cx="156" cy="335" rx="66" ry="7" fill="#232D3C" opacity=".16"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${lo}" stroke-width="13"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="url(#${id})" stroke-width="11.5"/><circle cx="${cx-1}" cy="${cy-1}" r="${R+2.5}" fill="none" stroke="${hi}" stroke-width="1.6" opacity=".75"/>`;
+  }else h+=`<g fill="none" stroke="${pl}" stroke-width="1.5"${dash(sketch,'6 5')}><circle cx="${cx}" cy="${cy}" r="${R+6}"/><circle cx="${cx}" cy="${cy}" r="${R-6}"/></g>`;
+  const dot=(x,y,q)=>sketch?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q}" fill="${s.accent==='white'?'none':ACC[s.accent]}" fill-opacity=".5" stroke="${pl}" stroke-width="1"/>`
+    :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q}" fill="${ACC[s.accent]}" stroke="${lo}" stroke-width=".9"/><circle cx="${(x-q*.3).toFixed(1)}" cy="${(y-q*.3).toFixed(1)}" r="${q*.32}" fill="#fff"/>`;
+  if(s.style==='pave')for(let i=-9;i<=9;i++){if(Math.abs(i)<3)continue;const a=-Math.PI/2+i*.105;h+=dot(cx+R*Math.cos(a),cy+R*Math.sin(a),4.1)}
+  if(s.style==='trio')for(const k of[-1,1]){const x=cx+k*(r*box[0]+15),y=top+20;h+=(sketch?'':`<circle cx="${x}" cy="${y}" r="17" fill="${mid}"/>`)+gem('round',x,y,15,kind,sketch)+(s.accent==='white'?'':`<circle cx="${x}" cy="${y}" r="15" fill="${ACC[s.accent]}" opacity=".55"/>`)}
+  if(!sketch){ // каст и крапаны
+    const by=gy+r*box[1]*(s.shape==='pear'?.7:1);
+    h+=`<path d="M${cx-r*.55} ${by-8}L${cx-9} ${cy-R+4}h18L${cx+r*.55} ${by-8}z" fill="${lo}"/>`;
+  }
+  if(s.style==='halo'){const o=along(s.shape==='emerald'?EM:outline(s.shape,64),22),k=(r+9)/r;
+    if(!sketch)h+=`<polygon points="${pts(o.map(([x,y])=>[cx+x*r*k,gy+y*r*k]))}" fill="${mid}" stroke="${mid}" stroke-width="13" stroke-linejoin="round"/>`;
+    o.forEach(([x,y])=>h+=dot(cx+x*r*k,gy+y*r*k,r*.145))}
+  h+=gem(s.shape,cx,gy,r,kind,sketch);
+  if(!sketch){const pr=s.shape==='pear'?[[0,-1.34],[-.72,.3],[.72,.3],[-.4,.84],[.4,.84]]:s.shape==='emerald'?[[-.66,-.97],[.66,-.97],[-.66,.97],[.66,.97]]:[[-.72*box[0],-.72*box[1]],[.72*box[0],-.72*box[1]],[-.72*box[0],.72*box[1]],[.72*box[0],.72*box[1]]].map(p=>s.shape==='cushion'?p.map(v=>v*1.18):p);
+    pr.forEach(([x,y])=>h+=`<circle cx="${cx+x*r}" cy="${gy+y*r}" r="3.6" fill="${mid}" stroke="${lo}" stroke-width=".8"/>`);
+    const st=(x,y,q,f)=>`<path d="M${x} ${y-q}Q${x} ${y} ${x+q} ${y}Q${x} ${y} ${x} ${y+q}Q${x} ${y} ${x-q} ${y}Q${x} ${y} ${x} ${y-q}" fill="${f}"/>`;
+    h+=kind==='moiss'?st(cx+r+24,gy-r-6,13,'#c98ba6')+st(cx-r-26,gy-r+10,10,'#7fb7d6')+st(cx+r+40,gy+4,7,'#e5bd4e')+st(cx-r-12,gy-r-16,7,'#9f86cc'):st(cx+r+22,gy-r-2,11,'#fff')+st(cx+r+22,gy-r-2,6,'#8fa3b8');
+  }
+  return h+'</svg>';
+}
+
+/* ---------- Чертёж ---------- */
+const lines=(d,w=.7,c='#45576C',x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${x}/>`;
+function axes(){ // оси и размерные линии под кольцом на главной
+  return `<svg viewBox="0 0 300 350">${lines('M150 -20V362M20 232H300M150 112h-120',.7,'#45576C',' stroke-dasharray="16 4 3 4"')}${lines('M52 236V362M248 236V362M52 354H248M56 350l-8 8M252 350l-8 8M112 70H34M112 154H34M42 70V154M38 74l8-8M38 158l8-8')}</svg>`;
+}
+function sheet(s,mode){ // три вида: спереди, сверху, сбоку
+  const c=Math.cbrt(+s.carat),r=34*c,[H,W]=mm(s),x=305,y=80,k=.84;
+  const b={round:[1,1,1],oval:[.82,1.12,1.12],cushion:[.92,.96,.96],emerald:[.78,1.1,1.1],pear:[.76,1.35,.92]}[s.shape],w=b[0]*r,up=b[1]*r,dn=b[2]*r;
+  const R=92*k,cy=95+232*k,top=cy-R,q=30*c*k*b[1]*.95,yy=y+dn+16,xx=x+w+14,g=dash(mode,'5 4'),ink=(d,f='none')=>`<path d="${d}" fill="${f}" stroke="#232D3C" stroke-width="1.4" stroke-linejoin="round"${g}/>`;
+  const t=(X,Y,v,a='middle')=>`<text x="${X}" y="${Y}" font-size="16" fill="#232D3C" text-anchor="${a}">${v}</text>`,ax=' stroke-dasharray="12 4 2 4"';
+  return `<svg viewBox="0 0 430 428" role="img" aria-label="Чертёж кольца: виды спереди, сверху и сбоку. Камень ${mmText(s)}">
+    ${lines(`M${150*k} 95V${cy+R+14}M${150*k-R-16} ${cy}H400M${x} ${y-up-14}V${y+dn+8}M${x-w-12} ${y}H${x+w+8}M${x} ${top-q*.9-14}V${cy+R+14}`,.6,'#7d8a98',ax)}
+    <g transform="translate(0 95) scale(${k})">${ring(s,'natural',mode).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>
+    ${gem(s.shape,x,y,r,'natural',mode)}
+    ${lines(`M${x-w} ${y+4}V${yy+5}M${x+w} ${y+4}V${yy+5}M${x-w} ${yy}H${x+w}M${x-w-3} ${yy+3}l6-6M${x+w-3} ${yy+3}l6-6M${x+4} ${y-up}H${xx+5}M${x+4} ${y+dn}H${xx+5}M${xx} ${y-up}V${y+dn}M${xx-3} ${y-up+3}l6-6M${xx-3} ${y+dn+3}l6-6`)}
+    ${t(x,yy+19,W+' мм')}${t(xx+7,y+5,H+' мм','start')}
+    ${ink(`M${x-5} ${top+2}V${cy+R}Q${x} ${cy+R+5} ${x+5} ${cy+R}V${top+2}`)}${ink(`M${x-q*.55} ${top-q*.85}H${x+q*.55}L${x+q} ${top-q*.58}L${x} ${top+4}L${x-q} ${top-q*.58}ZM${x-q} ${top-q*.58}H${x+q}`)}
+    <g opacity=".85">${t(150*k,420,'спереди')}${t(x,420,'сбоку')}</g></svg>`;
+}
+
+/* ---------- Расчёты ---------- */
+const k=n=>Math.round(n/1000)*1000, rub=n=>n.toLocaleString('ru-RU').replace(/\s/g,'\u00a0')+'\u00a0₽';
+const range=(a,b)=>rub(k(a)).replace(/\u00a0₽$/,'')+' – '+rub(k(b));
+function setting(s){const m=METAL[s.metal],met=m.g*GRAM[m.k],e=EXTRA[s.style];return{met,work:[25000,45000],extra:e,sum:[met+25000+e[0],met+45000+e[1]]}}
+function total(kind,s){const q=STONE[kind][s.carat],o=setting(s).sum;return[q[0]+o[0],q[1]+o[1]]}
+const mm=s=>MM[s.shape].map(v=>(v*Math.cbrt(+s.carat)).toFixed(1).replace('.',','));
+const mmText=s=>{const m=mm(s);return m[0]===m[1]?`около ${m[0]} мм`:`около ${m[0]} × ${m[1]} мм`};
+const hasAccent=s=>s.style!=='solo';
+const blocked=()=>S.brand>0&&S.idea<0;
+const describe=s=>`${OPT.shape.o[s.shape].toLowerCase()}, ${OPT.carat.o[s.carat]} ${s.carat==='1'?'карат':'карата'}, ${METAL[s.metal].n}, ${OPT.style.o[s.style].toLowerCase()}`;
+
+/* ---------- Экран «Детали» ---------- */
+$('brand').innerHTML=BRANDS.map((b,i)=>`<option value="${i}">${esc(b)}</option>`).join('');
+{let o='<option value="">Пока не знаю</option>';for(let i=15;i<=20;i+=.5)o+=`<option value="${i}">${String(i).replace('.',',')}</option>`;$('size').innerHTML=o}
+$('opts').innerHTML=Object.entries(OPT).map(([key,f])=>`<fieldset id="f-${key}"><legend>${f.t}</legend><div class="chips">${Object.entries(f.o).sort((a,b)=>key==='carat'?a[0]-b[0]:0).map(([v,t])=>`<span><input class="vh" type="radio" name="${key}" id="${key}-${v.replace('.','')}" value="${v}"><label for="${key}-${v.replace('.','')}">${key==='metal'?`<i class="dot" style="background:${METAL[v].c[1]}"></i>`:key==='accent'?`<i class="dot" style="background:${ACC[v]}"></i>`:''}${t}</label></span>`).join('')}</div></fieldset>`).join('');
+$('prio').innerHTML=Object.entries(PRIO).map(([v,[t]])=>`<span><input class="vh" type="radio" name="prio" id="prio-${v}" value="${v}"><label for="prio-${v}">${t}</label></span>`).join('');
+$('ideas').innerHTML=IDEAS.map((x,i)=>`<button type="button" data-idea="${i}">${ring({...S,...x.s,carat:'1'})}<b>${x.n}</b><span>${x.t}</span></button>`).join('');
+
+function drawPhoto(){
+  const p=$('pic');p.textContent='';$('again').textContent=S.photo?'Другое фото':'Загрузить фото';
+  if(S.photo){const im=new Image();im.src=S.photo;im.alt='Твоё фото';p.append(im);$('picCap').textContent='Твоё фото'}
+  else{p.innerHTML=ring({shape:'oval',carat:'1',style:'solo',accent:'white',metal:'yellow'});$('picCap').textContent='Пример вместо фото'}
+}
+function drawDetails(){
+  for(const key in OPT){const e=document.querySelector(`input[name=${key}][value="${S[key]}"]`);if(e)e.checked=true}
+  $('brand').value=S.brand;$('size').value=S.size;if($('wish').value!==S.wish)$('wish').value=S.wish;
+  $('f-accent').hidden=!hasAccent(S);
+  $('warn').hidden=!(S.brand>0);
+  document.querySelectorAll('[data-idea]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idea===S.idea));
+  $('sketch').innerHTML=sheet(S,'dash');
+  if(!blocked())$('formErr').hidden=true;
+}
+function drawVariants(){
+  $('sum').textContent='Одно и то же кольцо с тремя разными камнями. Форма камня: '+describe(S)+'.';
+  document.querySelector(`input[name=prio][value="${S.prio}"]`).checked=true;
+  $('budget').value=S.budget;$('budgetOut').textContent='до '+rub(S.budget);
+  const max=Math.max(...Object.keys(KIND).map(x=>total(x,S)[1])),rec=PRIO[S.prio][1];
+  $('cards').innerHTML=Object.entries(KIND).map(([id,v])=>{
+    const t=total(id,S),fit=S.budget>=k(t[1])?'Укладывается в бюджет':S.budget>=k(t[0])?'Уложиться можно, если найти камень у нижней границы':'Не хватает примерно '+rub(k(t[0])-S.budget);
+    return `<article class="card${rec===id?' on':''}" id="card-${id}"><div class="tag">${rec===id?'Подходит под твой выбор':''}</div><div class="art">${ring(S,id)}</div>
+    <h3>${v.n}</h3><p>${v.look}.</p>
+    <div class="price">${range(...t)}<small>из них камень: ${range(...STONE[id][S.carat])}</small></div>
+    <div class="bar" aria-hidden="true"><i style="left:${t[0]/max*100}%;width:${(t[1]-t[0])/max*100}%"></i></div><p class="fit">${fit}</p>
+    <div><b>Что получаешь</b><ul>${v.plus.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="lose"><b>Что теряешь</b><ul>${v.minus.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <p><b>Кому:</b> ${v.who.toLowerCase()}.</p><button${(rec||'lab')===id?' class="main"':''} data-pick="${id}">Выбрать</button></article>`}).join('');
+  const l=STONE.lab[S.carat],m=STONE.moiss[S.carat];
+  $('honest').textContent=`Лабораторный бриллиант такого веса встречается от ${rub(k(l[0]))}, а муассанит бывает и до ${rub(k(m[1]))}. Поэтому запомни порог: если муассанит предлагают дороже ${rub(k(l[0]))}, сначала сравни его с лабораторным. Нижняя цена взята из магазинов США, без доставки и налогов. В московском магазине лабораторный камень дороже, около ${rub(k(l[1]))}, и там муассанит всё ещё заметно экономнее.`;
+}
+
+/* ---------- Задание ювелиру ---------- */
+function briefRows(){
+  const v=KIND[S.pick],st=setting(S),m=METAL[S.metal],q=STONE[S.pick][S.carat];
+  const free=[['Камень',v.n],['Форма и вес',`${OPT.shape.o[S.shape]}, ${OPT.carat.o[S.carat]} кар`],['Металл',m.n],['Конструкция',OPT.style.o[S.style]+(hasAccent(S)?`, маленькие камни ${OPT.accent.o[S.accent].toLowerCase()}`:'')],['Ориентир цены',range(...total(S.pick,S))]];
+  const full=[['Размер камня',mmText(S)+(S.pick==='moiss'?'. Муассанит продают по миллиметрам: вес указан как у бриллианта такого же размера':'')],
+    ['Качество камня',S.pick==='moiss'?'бесцветный (D–F), чистота VVS, огранка Excellent':'цвет G, чистота VS1, огранка Excellent или Ideal'],
+    ['Документы',S.pick==='moiss'?'документ продавца, что это муассанит':'сертификат лаборатории, номер на камне совпадает с сертификатом'],
+    ['Вес изделия',`примерно ${String(m.g).replace('.',',')} г (допущение, уточнить у мастера)`],
+    ['Размер кольца',S.size?String(S.size).replace('.',','):'измерить в мастерской'],
+    ['Пожелания',S.wish.trim()||'нет'],
+    ['Смета',`камень ${range(...q)}; металл около ${rub(k(st.met))}; работа ${range(...st.work)}${st.extra[1]?`; маленькие камни ${range(...st.extra)}`:''}`]];
+  if(S.brand>0)full.push(['Важно',`образец похож на дизайн бренда ${BRANDS[S.brand]}. Не копировать, взять за основу идею «${IDEAS[S.idea].n}»`.replace('бренда Другой известный бренд','известного бренда')]);
+  return{free,full};
+}
+const ASK=['Сколько будет стоить работа вместе с закрепкой камня?','Можно ли посмотреть модель до отливки?','Кто отвечает, если камень повредится при закрепке?','Что входит в гарантию и можно ли потом изменить размер?'];
+const dl=a=>'<dl>'+a.map(([x,y])=>`<dt>${esc(x)}</dt><dd>${esc(y)}</dd>`).join('')+'</dl>';
+const photoTag=()=>S.photo?`<img src="${esc(S.photo)}" alt="Фото-вдохновение">`:'';
+function drawBrief(){
+  const {free,full}=briefRows();
+  $('briefLead').textContent=`Кольцо с ${KIND[S.pick].gen}, форма камня: ${describe(S)}. Можно передумать, задание сразу пересчитается.`;
+  $('swap').innerHTML=Object.entries(KIND).map(([id,v])=>`<button data-swap="${id}" aria-pressed="${id===S.pick}"${id===S.pick?' class="sel"':''}>${v.n}</button>`).join('');
+  $('sheet').innerHTML=`<div class="top"><figure><div class="pic">${sheet(S,'line')}</div><figcaption>Чертёж. Размеры камня примерные</figcaption></figure><figure><div class="pic">${ring(S,S.pick)}</div><figcaption>Как может выглядеть</figcaption></figure></div>${dl(S.paid?free.concat(full):free)}${S.paid?`<h3 style="margin-top:28px">Спроси у мастера</h3><ol>${ASK.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}`;
+  $('lock').hidden=S.paid;$('acts').hidden=!S.paid;$('said').textContent='';
+}
+function briefText(){const{free,full}=briefRows();return'ЗАДАНИЕ ДЛЯ ЮВЕЛИРА\nСервис «Мне бы такое»\n\n'+free.concat(full).map(([a,b])=>a+': '+b).join('\n')+'\n\nВопросы мастеру:\n'+ASK.map((x,i)=>i+1+'. '+x).join('\n')+'\n\nЦены ориентировочные, на 24.12.2026.'}
+function briefHtml(){const{free,full}=briefRows();return`<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Задание для ювелира</title><style>body{font:16px/1.5 Manrope,Arial,sans-serif;color:#232D3C;max-width:760px;margin:30px auto;padding:0 16px}h1{font:600 38px Cormorant,Georgia,serif}.p{display:flex;gap:16px}.p>*{width:32%;object-fit:contain}dl{display:grid;grid-template-columns:1fr 2.4fr}dt,dd{margin:0;padding:9px 0;border-top:1px solid #b4b8b9}</style><h1>Задание для ювелира</h1><div class="p">${photoTag()}${sheet(S,'line')}${ring(S,S.pick)}</div>${dl(free.concat(full))}<h2>Вопросы мастеру</h2><ol>${ASK.map(x=>`<li>${x}</li>`).join('')}</ol><p>Цены ориентировочные, на 24.12.2026. Сервис «Мне бы такое».</p></html>`}
+
+/* ---------- Навигация и состояние ---------- */
+const VIEWS=['start','details','variants','brief'];
+function show(focus){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='start';
+  if((v==='variants'||v==='brief')&&blocked()){v='details';history.replaceState(null,'','#details')}
+  if(v==='brief'&&!S.pick)S.pick=PRIO[S.prio][1]||'lab';
+  VIEWS.forEach(x=>$('s-'+x).hidden=x!==v);
+  document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  if(v==='details'){drawPhoto();drawDetails();if(blocked()&&focus)needIdea()}
+  if(v==='variants')drawVariants();
+  if(v==='brief')drawBrief();
+  if(focus){scrollTo({top:0,behavior:'instant'});document.querySelector('#s-'+v+' h1').focus({preventScroll:true})}
+}
+function go(v){keep();if(location.hash==='#'+v)show(true);else location.hash=v}
+function needIdea(){$('formErr').textContent='Сначала выбери одну из трёх идей под вопросом про бренд или отметь, что кольцо обычное.';$('formErr').hidden=false}
+function keep(){try{const{photo,paid,...r}=S;localStorage.setItem('mnebytakoe',JSON.stringify(r))}catch{}}
+function restore(o){ // принимаем только известные значения
+  if(!o||typeof o!=='object')return;
+  for(const key in OPT)if(Object.hasOwn(OPT[key].o,o[key]))S[key]=o[key];
+  if(Object.hasOwn(PRIO,o.prio))S.prio=o.prio;if(Object.hasOwn(KIND,o.pick))S.pick=o.pick;
+  if(BRANDS[o.brand])S.brand=+o.brand;if(IDEAS[o.idea])S.idea=+o.idea;
+  if(typeof o.wish==='string')S.wish=o.wish.slice(0,400);if(/^(1[5-9](\.5)?|20)$/.test(o.size))S.size=o.size;
+  if(o.budget>=30000&&o.budget<=600000)S.budget=+o.budget;S.paid=o.paid===true;
+  if(typeof o.photo==='string'&&o.photo.startsWith('data:image/'))S.photo=o.photo;
+}
+
+/* ---------- События ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const t=b.dataset;
+  if(t.go)go(t.go);
+  else if(t.idea){S.idea=+t.idea;Object.assign(S,IDEAS[S.idea].s);drawDetails();keep()}
+  else if(t.pick){S.pick=t.pick;go('brief')}
+  else if(t.swap){S.pick=t.swap;keep();drawBrief();document.querySelector(`[data-swap=${S.pick}]`).focus()}
+});
+$('demo').onclick=()=>{S.photo='';go('details')};
+$('photo').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const bad=()=>{const m='Не получилось открыть этот файл. Попробуй фото в JPG или PNG.';if($('s-start').hidden){$('formErr').textContent=m;$('formErr').hidden=false}else{$('photoErr').textContent=m;$('photoErr').hidden=false}};
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const z=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*z);c.height=Math.max(1,im.height*z);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);$('photoErr').hidden=true;$('formErr').hidden=true;go('details')};
+  im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.src=u;
+};
+$('mix').oninput=e=>$('morph').style.setProperty('--p',e.target.value+'%');
+$('form').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='brand'){S.brand=+t.value;S.idea=-1}
+  else if(t.id==='size')S.size=t.value;
+  else if(t.type==='radio')S[t.name]=t.value;
+  drawDetails();keep();
+});
+$('wish').oninput=e=>{S.wish=e.target.value;keep()};
+$('form').onsubmit=e=>{e.preventDefault();if(blocked()){needIdea();$('warn').scrollIntoView({block:'center'});return}go('variants')};
+$('prio').onchange=e=>{S.prio=e.target.value;keep();drawVariants()};
+$('budget').oninput=e=>{S.budget=+e.target.value;keep();drawVariants()};
+$('unlock').onclick=()=>{S.paid=true;keep();drawBrief();$('copy').focus({preventScroll:true})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(briefText());$('said').textContent='Скопировано'}catch{$('said').textContent='Браузер не разрешил. Выдели текст задания и скопируй вручную.'}};
+$('save').onclick=async()=>{
+  const name='zadanie-yuveliru.html';
+  try{
+    if(window.claude?.use){const dn=await window.claude.use('downloads');if(!dn){$('said').textContent='Здесь скачать нельзя, скопируй текст.';return}
+      await dn.save({filename:name,data:briefHtml()})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([briefHtml()],{type:'text/html'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    $('said').textContent='Файл готов';
+  }catch{$('said').textContent='Файл не сохранён. Можно скопировать текст.'}
+};
+addEventListener('hashchange',()=>show(true));
+
+/* ---------- Старт ---------- */
+const HERO={shape:'oval',carat:'2',style:'solo',accent:'white',metal:'yellow'};
+$('heroSketch').innerHTML=ring(HERO,'natural','dash');$('heroAxes').innerHTML=axes();$('ghost').innerHTML=`<svg viewBox="-90 -125 180 250">${gem('oval',0,0,100,'natural','line').replace(/stroke-width="[^"]*"/g,'stroke-width=".5"')}</svg>`;$('heroReal').innerHTML=ring(HERO);
+function start(data){try{restore(JSON.parse(localStorage.getItem('mnebytakoe')))}catch{}restore(data);show(false)}
+const hot=window.claude?.hot;hot?.snapshot(()=>({...S}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
